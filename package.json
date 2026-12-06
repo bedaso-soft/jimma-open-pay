@@ -1,0 +1,15 @@
+
+{
+  "name": "jimma-open-pay",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Unified payment collection and reconciliation platform",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev:web": "npm run dev --workspace=web",
+    "dev:api": "npm run dev --workspace=api"
+  }
+}
