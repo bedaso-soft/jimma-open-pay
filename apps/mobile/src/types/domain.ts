@@ -77,3 +77,37 @@ export type DailyTotal = {
   dateISO: string;
   confirmedMinor: number;
 };
+
+/** A provider the workspace could still connect (shown under "Available"). */
+export type AvailableProvider = {
+  id: string;
+  name: string;
+};
+
+export type PaymentRequestStatus = 'pending' | 'paid' | 'expired' | 'cancelled';
+
+export type PaymentRequest = {
+  id: string;
+  /** Opaque token used in the QR and link. It holds no amount or account data. */
+  token: string;
+  /** System reference shown to both sides, for example JOP-REQ-0001. */
+  reference: string;
+  /** Optional order or invoice number typed by the receiver. */
+  orderReference: string;
+  description: string;
+  amountMinor: number;
+  currency: CurrencyCode;
+  status: PaymentRequestStatus;
+  createdAt: string;
+  expiresAt: string;
+  /** Set once the request has been paid by a confirmed transaction. */
+  transactionId: string | null;
+  isTest: boolean;
+};
+
+/** The reusable QR that identifies the receiver. It never carries an amount. */
+export type StaticQr = {
+  token: string;
+  receiverName: string;
+  active: boolean;
+};

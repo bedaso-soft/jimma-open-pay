@@ -1,3 +1,4 @@
+import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { services } from '@/services';
@@ -25,17 +26,20 @@ export type HomeState =
   | { status: 'error' }
   | { status: 'ready'; data: HomeData };
 
+type LoadMode = 'initial' | 'refresh' | 'silent';
+
 const RECENT_LIMIT = 5;
 
 export function useHomeData() {
   const [state, setState] = useState<HomeState>({ status: 'loading' });
   const [refreshing, setRefreshing] = useState(false);
   const mounted = useRef(true);
+  const hasData = useRef(false);
 
-  const load = useCallback(async (mode: 'initial' | 'refresh') => {
+  const load = useCallback(async (mode: LoadMode) => {
     if (mode === 'refresh') {
       setRefreshing(true);
-    } else {
+    } else if (mode === 'initial') {
       setState({ status: 'loading' });
     }
 
@@ -51,13 +55,15 @@ export function useHomeData() {
         ]);
 
       if (mounted.current) {
+        hasData.current = true;
         setState({
           status: 'ready',
           data: { user, workspace, summary, recent, weekly, providers, unreadCount },
         });
       }
     } catch {
-      if (mounted.current) {
+      // A failed silent refresh keeps showing the data we already have.
+      if (mounted.current && mode !== 'silent') {
         setState({ status: 'error' });
       }
     } finally {
@@ -69,11 +75,18 @@ export function useHomeData() {
 
   useEffect(() => {
     mounted.current = true;
-    void load('initial');
     return () => {
       mounted.current = false;
     };
-  }, [load]);
+  }, []);
+
+  // Runs when the screen first appears and every time it regains focus, so
+  // changes made on other screens (for example connecting a provider) show up.
+  useFocusEffect(
+    useCallback(() => {
+      void load(hasData.current ? 'silent' : 'initial');
+    }, [load]),
+  );
 
   return {
     state,

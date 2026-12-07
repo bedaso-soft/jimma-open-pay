@@ -2,34 +2,26 @@ import { isSameDay, startOfDay } from '@/lib/time';
 import type { HomeService } from '@/services/types';
 import type { DailyTotal, HomeSummary } from '@/types/domain';
 
-import {
-  buildMockTransactions,
-  mockProviders,
-  mockUser,
-  mockWorkspace,
-} from './data';
-
-function delay(ms = 400): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, ms));
-}
+import { mockUser, mockWorkspace } from './data';
+import { delay } from './helpers';
+import { store } from './store';
 
 export const mockHomeService: HomeService = {
   async getSession() {
-    await delay();
+    await delay(400);
     return { user: mockUser, workspace: mockWorkspace };
   },
 
   async getSummary() {
-    await delay();
+    await delay(400);
     const now = new Date();
-    const transactions = buildMockTransactions();
 
     // Only confirmed payments count toward the total. Pending is reported
     // separately and is never added into the confirmed amount.
-    const confirmedToday = transactions.filter(
+    const confirmedToday = store.transactions.filter(
       (tx) => tx.status === 'confirmed' && isSameDay(new Date(tx.createdAt), now),
     );
-    const pending = transactions.filter((tx) => tx.status === 'pending');
+    const pending = store.transactions.filter((tx) => tx.status === 'pending');
 
     const summary: HomeSummary = {
       confirmedMinor: confirmedToday.reduce((sum, tx) => sum + tx.amountMinor, 0),
@@ -42,15 +34,14 @@ export const mockHomeService: HomeService = {
   },
 
   async getRecentTransactions(_workspaceId, limit) {
-    await delay();
-    return buildMockTransactions()
+    await delay(400);
+    return [...store.transactions]
       .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
       .slice(0, limit);
   },
 
   async getWeeklyTotals() {
-    await delay();
-    const transactions = buildMockTransactions();
+    await delay(400);
     const today = startOfDay(new Date());
     const totals: DailyTotal[] = [];
 
@@ -58,7 +49,7 @@ export const mockHomeService: HomeService = {
       const day = new Date(today);
       day.setDate(today.getDate() - offset);
 
-      const confirmedMinor = transactions
+      const confirmedMinor = store.transactions
         .filter(
           (tx) =>
             tx.status === 'confirmed' && isSameDay(new Date(tx.createdAt), day),
@@ -71,8 +62,8 @@ export const mockHomeService: HomeService = {
   },
 
   async getProviders() {
-    await delay();
-    return mockProviders;
+    await delay(400);
+    return [...store.providers];
   },
 
   async getUnreadNotificationCount() {

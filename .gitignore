@@ -6,3 +6,14 @@ dist/
 .DS_Store
 coverage/
 
+
+# Local backups
+**/.jop-backup*/
+
+# Root-level accidental Expo configuration
+/app.json
+/eas.json
+
+# Local setup scripts
+/apps/mobile/apply-a1-receive.sh
+/apps/mobile/apply-step-4a.sh

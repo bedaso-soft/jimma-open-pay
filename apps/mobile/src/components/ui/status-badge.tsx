@@ -10,6 +10,9 @@ import type { PaymentStatus } from '@/types/domain';
 
 export type { PaymentStatus };
 
+/** Payment statuses plus "cancelled", which only payment requests use. */
+export type BadgeStatus = PaymentStatus | 'cancelled';
+
 type IconName = ComponentProps<typeof Ionicons>['name'];
 
 type StatusStyle = {
@@ -21,16 +24,17 @@ type StatusStyle = {
 };
 
 // Color is never the only signal: every status also has its own icon and label.
-const STATUS_STYLES: Record<PaymentStatus, StatusStyle> = {
+const STATUS_STYLES: Record<BadgeStatus, StatusStyle> = {
   confirmed: { icon: 'checkmark-circle', tone: 'success', textTone: 'successText' },
   pending: { icon: 'time-outline', tone: 'warning', textTone: 'warningText' },
   failed: { icon: 'close-circle', tone: 'danger', textTone: 'dangerText' },
   expired: { icon: 'hourglass-outline', tone: 'muted', textTone: 'textSecondary' },
   reversed: { icon: 'arrow-undo-outline', tone: 'danger', textTone: 'dangerText' },
+  cancelled: { icon: 'ban-outline', tone: 'muted', textTone: 'textSecondary' },
 };
 
 export type StatusBadgeProps = {
-  status: PaymentStatus;
+  status: BadgeStatus;
   /** Overrides the translated label. */
   label?: string;
   size?: 'sm' | 'md';

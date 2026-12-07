@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import { useRouter } from 'expo-router';
+import { useRouter, type Href } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
@@ -53,10 +53,16 @@ export default function HomeScreen() {
   const { user, workspace, summary, recent, weekly, providers, unreadCount } =
     state.data;
 
-  // The Pay, Receive, Request and Collections flows are built in later steps.
-  // Until then every action opens the Payments tab.
-  function handleQuickAction(_key: QuickActionKey) {
-    router.push('/payments');
+  // Pay and Collections are built in later steps and open the Payments tab for now.
+  const QUICK_ROUTES: Record<QuickActionKey, Href> = {
+    pay: '/payments',
+    receive: '/receive',
+    request: '/receive/new',
+    collections: '/payments',
+  };
+
+  function handleQuickAction(key: QuickActionKey) {
+    router.push(QUICK_ROUTES[key]);
   }
 
   return (

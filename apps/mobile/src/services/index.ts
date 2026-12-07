@@ -1,4 +1,7 @@
 import { mockHomeService } from './mock/home-service';
+import { mockProvidersService } from './mock/providers-service';
+import { mockReceiveService } from './mock/receive-service';
+import { mockTestTools } from './mock/test-tools';
 import type { AppServices } from './types';
 
 /**
@@ -8,4 +11,7 @@ import type { AppServices } from './types';
  */
 export const services: AppServices = {
   home: mockHomeService,
+  providers: mockProvidersService,
+  receive: mockReceiveService,
+  testTools: mockTestTools,
 };

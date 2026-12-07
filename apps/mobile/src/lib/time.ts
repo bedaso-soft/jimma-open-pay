@@ -41,3 +41,24 @@ export function formatRelativeTime(
 
   return then.toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
 }
+
+function pad2(value: number): string {
+  return String(value).padStart(2, '0');
+}
+
+/** 90_000 -> "01:30", 3_900_000 -> "1h 05m", 200_000_000 -> "2d 7h". */
+export function formatRemaining(remainingMs: number): string {
+  const totalSeconds = Math.max(0, Math.ceil(remainingMs / 1000));
+  const days = Math.floor(totalSeconds / 86_400);
+  const hours = Math.floor((totalSeconds % 86_400) / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+  const seconds = totalSeconds % 60;
+
+  if (days > 0) {
+    return `${days}d ${hours}h`;
+  }
+  if (hours > 0) {
+    return `${hours}h ${pad2(minutes)}m`;
+  }
+  return `${pad2(minutes)}:${pad2(seconds)}`;
+}
