@@ -18,12 +18,16 @@ export function buildRequestLink(token: string): string {
   return `${PAYMENT_LINK_BASE}/q/${token}`;
 }
 
+export function buildCollectionLink(token: string): string {
+  return `${PAYMENT_LINK_BASE}/c/${token}`;
+}
+
 export type ParsedPaymentLink = {
-  type: 'receiver' | 'request';
+  type: 'receiver' | 'request' | 'collection';
   token: string;
 };
 
-const LINK_PATTERN = /^jimmaopenpay:\/\/pay\/(r|q)\/([A-Za-z0-9_-]{8,64})$/;
+const LINK_PATTERN = /^jimmaopenpay:\/\/pay\/(r|q|c)\/([A-Za-z0-9_-]{8,64})$/;
 
 /** Returns null for anything that is not a valid Jimma Open Pay link. */
 export function parsePaymentLink(input: string): ParsedPaymentLink | null {
@@ -32,7 +36,7 @@ export function parsePaymentLink(input: string): ParsedPaymentLink | null {
     return null;
   }
   return {
-    type: match[1] === 'r' ? 'receiver' : 'request',
+    type: match[1] === 'r' ? 'receiver' : match[1] === 'q' ? 'request' : 'collection',
     token: match[2] ?? '',
   };
 }

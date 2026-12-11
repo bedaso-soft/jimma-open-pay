@@ -10,8 +10,11 @@ import type { PaymentStatus } from '@/types/domain';
 
 export type { PaymentStatus };
 
-/** Payment statuses plus "cancelled", which only payment requests use. */
-export type BadgeStatus = PaymentStatus | 'cancelled';
+/**
+ * Payment statuses plus "cancelled" (payment requests) and "late" / "due"
+ * (Iqub members).
+ */
+export type BadgeStatus = PaymentStatus | 'cancelled' | 'late' | 'due';
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
 
@@ -31,6 +34,8 @@ const STATUS_STYLES: Record<BadgeStatus, StatusStyle> = {
   expired: { icon: 'hourglass-outline', tone: 'muted', textTone: 'textSecondary' },
   reversed: { icon: 'arrow-undo-outline', tone: 'danger', textTone: 'dangerText' },
   cancelled: { icon: 'ban-outline', tone: 'muted', textTone: 'textSecondary' },
+  late: { icon: 'alarm-outline', tone: 'danger', textTone: 'dangerText' },
+  due: { icon: 'ellipse-outline', tone: 'muted', textTone: 'textSecondary' },
 };
 
 export type StatusBadgeProps = {

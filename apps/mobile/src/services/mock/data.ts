@@ -2,8 +2,6 @@ import type {
   PaymentStatus,
   ProviderConnection,
   Transaction,
-  UserProfile,
-  Workspace,
 } from '@/types/domain';
 
 // Everything in this file is simulated. It is never real money.
@@ -12,17 +10,10 @@ const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
 
-export const mockUser: UserProfile = {
-  id: 'user-demo',
-  fullName: 'Demo User',
-};
+// The signed-in person comes from the account registry in ./workspaces.
 
-export const mockWorkspace: Workspace = {
-  id: 'workspace-demo',
-  name: 'Demo Cafeteria',
-  kind: 'business',
-  role: 'owner',
-};
+// The workspace is workspace-aware now; it lives in ./workspaces.
+export { mockWorkspace } from './workspaces';
 
 export const mockProviders: ProviderConnection[] = [
   { id: 'provider-bank', name: 'Mock Bank', status: 'connected', isTest: true },

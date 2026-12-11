@@ -26,3 +26,9 @@ export function withDerivedStatus(request: RawRequest): PaymentRequest {
   }
   return request;
 }
+
+/** The provider's own reference for a confirmed payment (simulated). */
+export function providerReferenceFor(transactionReference: string): string {
+  const suffix = transactionReference.replace(/^JOP-TEST-/, '');
+  return `MOCK-${suffix.padStart(8, '0')}`;
+}

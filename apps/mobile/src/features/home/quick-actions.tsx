@@ -20,15 +20,17 @@ const ACTIONS: { key: QuickActionKey; icon: IconName }[] = [
 
 export type QuickActionsProps = {
   onPress: (key: QuickActionKey) => void;
+  /** Actions the person's role cannot use are left out. */
+  hidden?: QuickActionKey[];
 };
 
-export function QuickActions({ onPress }: QuickActionsProps) {
+export function QuickActions({ onPress, hidden = [] }: QuickActionsProps) {
   const theme = useTheme();
   const { t } = useTranslation();
 
   return (
     <View style={styles.row}>
-      {ACTIONS.map(({ key, icon }) => (
+      {ACTIONS.filter(({ key }) => !hidden.includes(key)).map(({ key, icon }) => (
         <Pressable
           key={key}
           onPress={() => onPress(key)}

@@ -14,6 +14,7 @@ import {
 } from '@/components/ui';
 import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import { useSession } from '@/session/session-context';
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
 
@@ -25,10 +26,10 @@ type HubItem = {
 };
 
 const ITEMS: HubItem[] = [
-  { key: 'pay', icon: 'scan-outline' },
+  { key: 'pay', icon: 'scan-outline', route: '/pay' },
   { key: 'receive', icon: 'qr-code-outline', route: '/receive' },
   { key: 'request', icon: 'document-text-outline', route: '/receive/new' },
-  { key: 'collections', icon: 'people-outline' },
+  { key: 'collections', icon: 'people-outline', route: '/collections' },
   { key: 'providers', icon: 'card-outline', route: '/providers' },
 ];
 
@@ -36,6 +37,14 @@ export default function PaymentsScreen() {
   const theme = useTheme();
   const router = useRouter();
   const { t } = useTranslation();
+  const { capabilities } = useSession();
+
+  // Entries the person's role cannot use are not shown at all.
+  const items = ITEMS.filter(
+    (item) =>
+      (item.key !== 'request' || capabilities.createRequests) &&
+      (item.key !== 'collections' || capabilities.viewCollections),
+  );
 
   return (
     <ScreenContainer>
@@ -47,13 +56,13 @@ export default function PaymentsScreen() {
       <TestBanner />
 
       <AppCard padded={false}>
-        {ITEMS.map((item, index) => {
+        {items.map((item, index) => {
           const route = item.route;
 
           return (
             <ListRow
               key={item.key}
-              showDivider={index < ITEMS.length - 1}
+              showDivider={index < items.length - 1}
               leading={<IconCircle name={item.icon} size={44} />}
               title={t(`payments.${item.key}`)}
               subtitle={t(`payments.${item.key}Body`)}

@@ -2,14 +2,14 @@ import { isSameDay, startOfDay } from '@/lib/time';
 import type { HomeService } from '@/services/types';
 import type { DailyTotal, HomeSummary } from '@/types/domain';
 
-import { mockUser, mockWorkspace } from './data';
 import { delay } from './helpers';
 import { store } from './store';
+import { activeUser, activeWorkspace } from './workspaces';
 
 export const mockHomeService: HomeService = {
   async getSession() {
     await delay(400);
-    return { user: mockUser, workspace: mockWorkspace };
+    return { user: activeUser(), workspace: { ...activeWorkspace() } };
   },
 
   async getSummary() {
@@ -19,9 +19,14 @@ export const mockHomeService: HomeService = {
     // Only confirmed payments count toward the total. Pending is reported
     // separately and is never added into the confirmed amount.
     const confirmedToday = store.transactions.filter(
-      (tx) => tx.status === 'confirmed' && isSameDay(new Date(tx.createdAt), now),
+      (tx) =>
+        tx.direction === 'received' &&
+        tx.status === 'confirmed' &&
+        isSameDay(new Date(tx.createdAt), now),
     );
-    const pending = store.transactions.filter((tx) => tx.status === 'pending');
+    const pending = store.transactions.filter(
+      (tx) => tx.direction === 'received' && tx.status === 'pending',
+    );
 
     const summary: HomeSummary = {
       confirmedMinor: confirmedToday.reduce((sum, tx) => sum + tx.amountMinor, 0),
@@ -52,7 +57,9 @@ export const mockHomeService: HomeService = {
       const confirmedMinor = store.transactions
         .filter(
           (tx) =>
-            tx.status === 'confirmed' && isSameDay(new Date(tx.createdAt), day),
+            tx.direction === 'received' &&
+            tx.status === 'confirmed' &&
+            isSameDay(new Date(tx.createdAt), day),
         )
         .reduce((sum, tx) => sum + tx.amountMinor, 0);
 

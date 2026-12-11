@@ -2,11 +2,15 @@
 @import "tailwindcss";
 
 :root {
-  font-family: Inter, system-ui, sans-serif;
+  font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 * {
@@ -17,4 +21,117 @@ body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* Stripe-inspired mesh gradient atmosphere */
+.jop-hero-canvas {
+  position: relative;
+  overflow: hidden;
+  background-color: #ffffff;
+}
+
+.jop-hero-gradient {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 260px;
+  background-color: #8739d8;
+  background-image:
+    radial-gradient(at 8% 12%, #8739d8 0px, transparent 52%),
+    radial-gradient(at 38% 8%, #d83dad 0px, transparent 48%),
+    radial-gradient(at 92% 10%, #ff655e 0px, transparent 50%),
+    radial-gradient(at 74% 42%, #ff9865 0px, transparent 48%),
+    radial-gradient(at 52% 62%, #70d9f5 0px, transparent 54%),
+    radial-gradient(at 18% 74%, #2457d6 0px, transparent 50%);
+  clip-path: polygon(0 0, 100% 0, 100% 74%, 0 94%);
+  transform-origin: top left;
+  animation: jop-gradient-breathe 18s ease-in-out infinite alternate;
+}
+
+@media (min-width: 1024px) {
+  .jop-hero-gradient {
+    height: 620px;
+    clip-path: polygon(0 0, 100% 0, 100% 74%, 0 26%);
+  }
+}
+
+.jop-hero-gradient::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(16, 27, 75, 0.14) 0%,
+    rgba(255, 255, 255, 0.04) 55%,
+    rgba(255, 255, 255, 0.18) 100%
+  );
+  pointer-events: none;
+}
+
+.jop-cta-gradient {
+  background-color: #101b4b;
+  background-image:
+    radial-gradient(at 12% 20%, rgba(135, 57, 216, 0.92) 0px, transparent 54%),
+    radial-gradient(at 52% 10%, rgba(216, 61, 173, 0.78) 0px, transparent 50%),
+    radial-gradient(at 92% 18%, rgba(255, 101, 94, 0.85) 0px, transparent 50%),
+    radial-gradient(at 72% 88%, rgba(112, 217, 245, 0.7) 0px, transparent 52%),
+    radial-gradient(at 24% 85%, rgba(36, 87, 214, 0.9) 0px, transparent 55%);
+}
+
+.jop-headline-emphasis {
+  background: linear-gradient(115deg, #2457d6 0%, #8739d8 52%, #d83dad 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@keyframes jop-float {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+@keyframes jop-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes jop-gradient-breathe {
+  0% {
+    filter: saturate(1) hue-rotate(0deg);
+  }
+  100% {
+    filter: saturate(1.06) hue-rotate(6deg);
+  }
+}
+
+.jop-animate-float {
+  animation: jop-float 6s ease-in-out infinite;
+}
+
+.jop-animate-enter {
+  animation: jop-fade-up 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .jop-hero-gradient,
+  .jop-animate-float,
+  .jop-animate-enter {
+    animation: none !important;
+    transform: none !important;
+  }
 }

@@ -20,6 +20,7 @@ export {
   ConfirmationDialog,
   type ConfirmationDialogProps,
 } from './confirmation-dialog';
+export { ProgressBar, type ProgressBarProps } from './progress-bar';
 export { QrCode, type QrCodeProps } from './qr-code';
 export { SectionHeader, type SectionHeaderProps } from './section-header';
 export {

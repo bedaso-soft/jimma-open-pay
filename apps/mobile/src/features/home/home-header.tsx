@@ -9,6 +9,7 @@ import { useTheme } from '@/hooks/use-theme';
 export type HomeHeaderProps = {
   name: string;
   workspaceName: string;
+  workspaceKind: 'personal' | 'business';
   unreadCount: number;
   onPressNotifications?: () => void;
 };
@@ -16,6 +17,7 @@ export type HomeHeaderProps = {
 export function HomeHeader({
   name,
   workspaceName,
+  workspaceKind,
   unreadCount,
   onPressNotifications,
 }: HomeHeaderProps) {
@@ -68,7 +70,11 @@ export function HomeHeader({
         accessible
         accessibilityLabel={workspaceName}
       >
-        <Ionicons name="storefront-outline" size={16} color={theme.primary} />
+        <Ionicons
+          name={workspaceKind === 'personal' ? 'person-outline' : 'storefront-outline'}
+          size={16}
+          color={theme.primary}
+        />
         <ThemedText type="smallBold" themeColor="primary" numberOfLines={1}>
           {workspaceName}
         </ThemedText>

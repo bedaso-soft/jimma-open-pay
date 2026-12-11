@@ -1,25 +1,3 @@
-import { StyleSheet } from 'react-native';
+import ActivityScreen from '@/features/activity/activity-screen';
 
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-
-export default function ActivityScreen() {
-  return (
-    <ThemedView style={styles.container}>
-      <ThemedText type="title">Activity</ThemedText>
-      <ThemedText themeColor="textSecondary">
-        View your payment history.
-      </ThemedText>
-    </ThemedView>
-  );
-}
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: 24,
-    gap: 12,
-  },
-});
+export default ActivityScreen;

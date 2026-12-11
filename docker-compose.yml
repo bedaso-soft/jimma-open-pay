@@ -1,0 +1,44 @@
+services:
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      mongo:
+        condition: service_healthy
+    environment:
+      NODE_ENV: development
+      PORT: 5000
+      MONGODB_URI: mongodb://mongo:27017/jimma_open_pay
+      CLIENT_URL: http://localhost:8080
+      JWT_SECRET: ${JWT_SECRET:-dev-change-this-access-secret-32chars!}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:-dev-change-this-refresh-secret-32chars!}
+      PROVIDER_CREDENTIALS_KEY: ${PROVIDER_CREDENTIALS_KEY:-0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef}
+      ALLOW_MOCK_PROVIDER: ${ALLOW_MOCK_PROVIDER:-true}
+    ports:
+      - "5000:5000"
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      - api
+    ports:
+      - "8080:80"
+
+volumes:
+  mongo_data:

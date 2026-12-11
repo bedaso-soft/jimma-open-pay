@@ -14,6 +14,7 @@ import {
 } from '@/components/ui';
 import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import { useSession } from '@/session/session-context';
 
 import { HomeHeader } from './home-header';
 import { PaymentMethods } from './payment-methods';
@@ -27,6 +28,7 @@ export default function HomeScreen() {
   const theme = useTheme();
   const router = useRouter();
   const { t } = useTranslation();
+  const { capabilities } = useSession();
   const { state, refreshing, reload, refresh } = useHomeData();
 
   if (state.status === 'loading') {
@@ -53,12 +55,11 @@ export default function HomeScreen() {
   const { user, workspace, summary, recent, weekly, providers, unreadCount } =
     state.data;
 
-  // Pay and Collections are built in later steps and open the Payments tab for now.
   const QUICK_ROUTES: Record<QuickActionKey, Href> = {
-    pay: '/payments',
+    pay: '/pay',
     receive: '/receive',
     request: '/receive/new',
-    collections: '/payments',
+    collections: '/collections',
   };
 
   function handleQuickAction(key: QuickActionKey) {
@@ -70,6 +71,7 @@ export default function HomeScreen() {
       <HomeHeader
         name={user.fullName}
         workspaceName={workspace.name}
+        workspaceKind={workspace.kind}
         unreadCount={unreadCount}
       />
 
@@ -79,7 +81,9 @@ export default function HomeScreen() {
 
       {summary.pendingCount > 0 ? (
         <AppCard
-          onPress={() => router.push('/activity')}
+          onPress={() =>
+            router.push({ pathname: '/activity', params: { filter: 'pending' } })
+          }
           accessibilityLabel={t('home.needsAttention')}
           style={[styles.attention, { borderColor: theme.warning }]}
         >
@@ -97,12 +101,21 @@ export default function HomeScreen() {
 
       <View style={{ gap: Spacing.three }}>
         <SectionHeader title={t('home.quickActions')} />
-        <QuickActions onPress={handleQuickAction} />
+        <QuickActions
+          onPress={handleQuickAction}
+          hidden={[
+            ...(capabilities.createRequests ? [] : (['request'] as QuickActionKey[])),
+            ...(capabilities.viewCollections ? [] : (['collections'] as QuickActionKey[])),
+          ]}
+        />
       </View>
 
       <RecentActivity
         transactions={recent}
         onSeeAll={() => router.push('/activity')}
+        onOpenTransaction={(id) =>
+          router.push({ pathname: '/transaction/[id]', params: { id } })
+        }
       />
 
       <PaymentMethods providers={providers} />

@@ -62,3 +62,27 @@ export function formatRemaining(remainingMs: number): string {
   }
   return `${pad2(minutes)}:${pad2(seconds)}`;
 }
+
+/** "7 Dec 2026 · 14:05" in the device's language and clock style. */
+export function formatDateTime(iso: string): string {
+  const date = new Date(iso);
+  const day = date.toLocaleDateString(undefined, {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  });
+  const time = date.toLocaleTimeString(undefined, {
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+  return `${day} · ${time}`;
+}
+
+/** "7 Dec 2026" in the device's language. */
+export function formatDate(iso: string): string {
+  return new Date(iso).toLocaleDateString(undefined, {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  });
+}

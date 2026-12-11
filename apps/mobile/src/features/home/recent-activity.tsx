@@ -9,9 +9,14 @@ import type { Transaction } from '@/types/domain';
 export type RecentActivityProps = {
   transactions: Transaction[];
   onSeeAll: () => void;
+  onOpenTransaction: (id: string) => void;
 };
 
-export function RecentActivity({ transactions, onSeeAll }: RecentActivityProps) {
+export function RecentActivity({
+  transactions,
+  onSeeAll,
+  onOpenTransaction,
+}: RecentActivityProps) {
   const { t } = useTranslation();
 
   return (
@@ -37,6 +42,7 @@ export function RecentActivity({ transactions, onSeeAll }: RecentActivityProps) 
               key={transaction.id}
               transaction={transaction}
               showDivider={index < transactions.length - 1}
+              onPress={() => onOpenTransaction(transaction.id)}
             />
           ))}
         </AppCard>

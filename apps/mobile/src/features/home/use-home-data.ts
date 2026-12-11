@@ -2,6 +2,7 @@ import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { services } from '@/services';
+import { useSession } from '@/session/session-context';
 import type {
   DailyTotal,
   HomeSummary,
@@ -35,6 +36,8 @@ export function useHomeData() {
   const [refreshing, setRefreshing] = useState(false);
   const mounted = useRef(true);
   const hasData = useRef(false);
+  const { workspace } = useSession();
+  const lastWorkspaceId = useRef(workspace.id);
 
   const load = useCallback(async (mode: LoadMode) => {
     if (mode === 'refresh') {
@@ -84,8 +87,11 @@ export function useHomeData() {
   // changes made on other screens (for example connecting a provider) show up.
   useFocusEffect(
     useCallback(() => {
-      void load(hasData.current ? 'silent' : 'initial');
-    }, [load]),
+      // A different workspace means different data: start over with a spinner.
+      const switched = lastWorkspaceId.current !== workspace.id;
+      lastWorkspaceId.current = workspace.id;
+      void load(hasData.current && !switched ? 'silent' : 'initial');
+    }, [load, workspace.id]),
   );
 
   return {

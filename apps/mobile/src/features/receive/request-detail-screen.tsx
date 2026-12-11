@@ -168,6 +168,19 @@ export default function RequestDetailScreen() {
         </>
       ) : null}
 
+      {request.status === 'paid' && request.transactionId ? (
+        <AppButton
+          title={t('receipt.view')}
+          icon="receipt-outline"
+          onPress={() =>
+            router.push({
+              pathname: '/receipt/[id]',
+              params: { id: request.transactionId ?? '' },
+            })
+          }
+        />
+      ) : null}
+
       {errorText ? (
         <ThemedText type="small" themeColor="dangerText" accessibilityRole="alert">
           {errorText}
