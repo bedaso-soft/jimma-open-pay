@@ -3,6 +3,12 @@ dist/
 .env
 .env.*
 !.env.example
+!**/.env.example
+.envrc
+*.pem
+*.key
+*.p12
+*.pfx
 .DS_Store
 coverage/
 
